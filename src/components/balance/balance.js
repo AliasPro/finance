@@ -5,7 +5,7 @@ export class Balance {
 
         this.openNewRoute = openNewRoute;
 
-        this.getBalance().then();
+        // this.getBalance().then();
     }
 
     async getBalance() {

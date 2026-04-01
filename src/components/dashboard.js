@@ -64,9 +64,9 @@ export class Dashboard {
         this.openNewRoute = openNewRoute;
 
         //Если пользователь не имеет accessToken, т.е он не залогинен, то переводим его на стр. логин
-        // if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey)) {
-        //     return this.openNewRoute('/login');
-        // }
+        if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey)) {
+            return this.openNewRoute('/login');
+        }
 
         this.filterButtons = document.querySelectorAll('.btn-filter');
         this.startDateInput = document.getElementById('dateFrom');

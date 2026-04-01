@@ -16,12 +16,11 @@ export class IncomeList {
         }
 
         if (result.error || !result.response) {
-            return 
-            // alert('Возникла ошибка при запросе категорий доходов');
+             console.log('Ошибка при запросе категорий доходов');
+            return;
         }
 
         let incomes = result.response;
-
         this.showIncomes(incomes);
     }
 
@@ -62,10 +61,13 @@ export class IncomeList {
             });
 
             // Добавляем обработчик клика
-            cancelDeleteButton.addEventListener('click', (event) => {
-                event.preventDefault();
-                popupContainer.style.display = 'none';
-            });
+            deleteButton.onclick = (e) => {
+                e.preventDefault();
+                const confirmed = confirm('Вы действительно хотите удалить категорию? Связанные доходы будут удалены навсегда.');
+                if (confirmed) {
+                    window.location.href = `/income-delete?id=${income.id}`;
+                }
+            };
 
 
             // Добавляем элементы внутрь блока категории
