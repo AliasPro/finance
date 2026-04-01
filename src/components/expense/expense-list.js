@@ -17,8 +17,7 @@ export class ExpenseList {
 
 
         if (result.error || !result.response) {
-            return 
-            // alert('Возникла ошибка при запросе категорий расходов');
+            return; 
         }
 
         let expenses = result.response;
@@ -63,9 +62,12 @@ export class ExpenseList {
             });
 
             // Добавляем обработчик клика
-            cancelDeleteButton.addEventListener('click', (event) => {
-                event.preventDefault();
-                popupContainer.style.display = 'none';
+            deleteButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                const confirmed = confirm('Вы действительно хотите удалить категорию? Связанные расходы останутся без категории.');
+                if (confirmed) {
+                    window.location.href = `/expense-delete?id=${expense.id}`;
+                }
             });
 
             // Добавляем элементы внутрь блока категории
