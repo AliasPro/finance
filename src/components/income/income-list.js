@@ -2,89 +2,142 @@ import {HttpUtils} from "../../utils/http-utils.js";
 
 export class IncomeList {
     constructor(openNewRoute) {
-
         this.openNewRoute = openNewRoute;
-
-        this.getIncomes().then();
+        this.deleteId = null;
+        
+        // Инициализация модального окна
+        const modalElement = document.getElementById('deleteIncomeModal');
+        if (modalElement) {
+            this.deleteModal = new bootstrap.Modal(modalElement);
+        }
+        
+        // Обработчик кнопки подтверждения
+        const confirmBtn = document.getElementById('confirmIncomeDelete');
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', this.confirmDelete.bind(this));
+        }
+        
+        this.getIncomes().catch(error => {
+            console.log('Ошибка при загрузке категорий доходов:', error);
+        });
     }
 
     async getIncomes() {
-        const result = await HttpUtils.request('/categories/income');
+        try {
+            const result = await HttpUtils.request('/categories/income');
 
-        if (result.redirect) {
-            return this.openNewRoute(result.redirect);
+            if (result.redirect) {
+                return this.openNewRoute(result.redirect);
+            }
+
+            if (result.error || !result.response) {
+                console.log('Ошибка при запросе категорий доходов');
+                return;
+            }
+
+            let incomes = result.response;
+            this.showIncomes(incomes);
+            
+        } catch (error) {
+            console.log('Ошибка при запросе категорий доходов:', error);
         }
-
-        if (result.error || !result.response) {
-             console.log('Ошибка при запросе категорий доходов');
-            return;
-        }
-
-        let incomes = result.response;
-        this.showIncomes(incomes);
     }
 
     showIncomes(incomes) {
-        const incomesElement = document.getElementById('incomes');
-        const popupContainer = document.getElementById('popup');
-        const confirmDeleteButton = document.getElementById('confirmDeleteButton');
-        const cancelDeleteButton = document.getElementById('cancelDeleteButton');
-        let deleteUrl = ''; // Хранит URL для удаления
+        const incomesContainer = document.getElementById('incomes');
+        
+        if (!incomesContainer) {
+            console.error('Элемент с id="incomes" не найден в DOM');
+            return;
+        }
 
-        // Создаем блоки для каждого дохода
+        incomesContainer.innerHTML = '';
+
+        if (!incomes || !Array.isArray(incomes)) {
+            console.log('Нет данных для отображения');
+            this.addAddNewBlock(incomesContainer);
+            return;
+        }
+
         incomes.forEach(income => {
-            // Создаем элемент для категории дохода
             const incomeElement = document.createElement('div');
             incomeElement.className = 'categories-block';
 
-            // Создаем заголовок с названием категории
             const incomeTitle = document.createElement('h3');
             incomeTitle.innerText = income.title;
 
-            // Создаем кнопку редактирования
+            const buttonsDiv = document.createElement('div');
+            buttonsDiv.className = 'button-container';
+
             const editButton = document.createElement('a');
             editButton.href = `/income-edit?id=${income.id}`;
             editButton.className = 'btn-edit';
             editButton.textContent = 'Редактировать';
 
-            // Создаем кнопку удаления
-            const deleteButton = document.createElement('a');
+            const deleteButton = document.createElement('button');
             deleteButton.className = 'btn-delete';
             deleteButton.textContent = 'Удалить';
-
-            // Добавляем обработчик клика
-            deleteButton.addEventListener('click', (event) => {
-                event.preventDefault();
-                deleteUrl = `/income-delete?id=${income.id}`; // Обновляем URL
-                confirmDeleteButton.href = deleteUrl; // Устанавливаем href на кнопку подтверждения
-                popupContainer.style.display = 'block'; // Показываем popup
-            });
-
-            // Добавляем обработчик клика
-            deleteButton.onclick = (e) => {
-                e.preventDefault();
-                const confirmed = confirm('Вы действительно хотите удалить категорию? Связанные доходы будут удалены навсегда.');
-                if (confirmed) {
-                    window.location.href = `/income-delete?id=${income.id}`;
+            deleteButton.style.cursor = 'pointer';
+            
+            deleteButton.onclick = () => {
+                this.deleteId = income.id;
+                this.deleteTitle = income.title;
+                
+                // Обновляем текст в модальном окне
+                const messageElement = document.getElementById('deleteIncomeMessage');
+                if (messageElement) {
+                    messageElement.innerHTML = `Вы действительно хотите удалить категорию <strong>"${income.title}"</strong>?`;
+                }
+                
+                if (this.deleteModal) {
+                    this.deleteModal.show();
                 }
             };
 
-
-            // Добавляем элементы внутрь блока категории
+            buttonsDiv.appendChild(editButton);
+            buttonsDiv.appendChild(deleteButton);
+            
             incomeElement.appendChild(incomeTitle);
-            incomeElement.appendChild(editButton);
-            incomeElement.appendChild(deleteButton);
-
-            // Добавляем блок категории внутрь элемента доходов
-            incomesElement.appendChild(incomeElement);
+            incomeElement.appendChild(buttonsDiv);
+            incomesContainer.appendChild(incomeElement);
         });
 
-        // Создаем блок для создания нового дохода
-        const addNewElement = document.createElement('a');
-        addNewElement.href = '/income-create';
-        addNewElement.innerHTML = '<div class="categories-block add-new"><span>+</span></div>';
+        this.addAddNewBlock(incomesContainer);
+    }
 
-        // Добавляем блок создания нового дохода в конец списка категорий
-        incomesElement.appendChild(addNewElement);
+    async confirmDelete() {
+        if (this.deleteId) {
+            const result = await HttpUtils.request('/categories/income/' + this.deleteId, 'DELETE', true);
+            
+            if (result.redirect) {
+                return this.openNewRoute(result.redirect);
+            }
+            
+            if (result.error) {
+                alert('Возникла ошибка при удалении категории');
+                return;
+            }
+            
+            if (this.deleteModal) {
+                this.deleteModal.hide();
+            }
+            
+            // Обновляем список
+            await this.getIncomes();
+        }
+    }
+
+    addAddNewBlock(container) {
+        const addNewLink = document.createElement('a');
+        addNewLink.href = '/income-create';
+        addNewLink.className = 'add-new-category';
+        addNewLink.style.textDecoration = 'none';
+        
+        const addNewDiv = document.createElement('div');
+        addNewDiv.className = 'categories-block add-new';
+        addNewDiv.innerHTML = '<span>+</span>';
+        
+        addNewLink.appendChild(addNewDiv);
+        container.appendChild(addNewLink);
     }
 }

@@ -1,10 +1,13 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+import { HttpUtils } from "../../utils/http-utils.js";
+import { UrlUtils } from "../../utils/url-utils.js";
+import { Balance } from "../balance/balance.js";
 
 
 export class IncomesExpensesCreate {
     constructor(openNewRoute) {
         this.openNewRoute = openNewRoute;
-
+        this.balance = new Balance(openNewRoute, false);
+        const urlType = UrlUtils.getUrlParam('type');
         this.typeSelectElement = document.getElementById('typeSelect');
         this.categorySelectElement = document.getElementById('categorySelect');
         this.amountInputElement = document.getElementById('amountInput');
@@ -14,7 +17,13 @@ export class IncomesExpensesCreate {
         this.dateErrorElement = document.getElementById('dateError');
         this.commentErrorElement = document.getElementById('commentError');
 
-        this.getCategories('income').then();
+        // Устанавливаем тип в select
+        if (urlType === 'expense') {
+            this.typeSelectElement.value = 'expense';
+        } else if (urlType === 'income') {
+            this.typeSelectElement.value = 'income';
+        }
+        this.getCategories(this.typeSelectElement.value).then();
 
         this.typeSelectElement.addEventListener('change', this.onTypeChange.bind(this));
         document.getElementById('createButton').addEventListener('click', this.saveIncomesExpenses.bind(this));
@@ -37,7 +46,7 @@ export class IncomesExpensesCreate {
         }
 
         if (result.error || !result.response) {
-            return 
+            return
             // alert(`Возникла ошибка при запросе категорий ${type === 'income' ? 'доходов' : 'расходов'}`);
         }
 
@@ -84,7 +93,6 @@ export class IncomesExpensesCreate {
         e.preventDefault();
 
         if (this.validateForm()) {
-
             const createData = {
                 type: this.typeSelectElement.value,
                 amount: parseInt(this.amountInputElement.value),
@@ -93,21 +101,20 @@ export class IncomesExpensesCreate {
                 comment: this.commentInputElement.value,
             };
 
-            //request
             const result = await HttpUtils.request('/operations', 'POST', true, createData);
 
             if (result.redirect) {
                 return this.openNewRoute(result.redirect);
             }
 
-
             if (result.error || !result.response || (result.response && result.response.error)) {
-                return 
-                // alert('Возникла ошибка при создании расхода/дохода');
+                return alert('Возникла ошибка при создании расхода/дохода');
             }
 
-            return this.openNewRoute('/incomes-expenses');
+            // Обновляем баланс после успешного создания
+            await this.balance.updateBalance();
 
+            return this.openNewRoute('/incomes-expenses');
         }
     }
 }

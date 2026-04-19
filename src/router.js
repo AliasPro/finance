@@ -268,7 +268,6 @@ export class Router {
             }
         }
 
-
         //window.location.pathname этим методом находим что у нас находиться в URL после основного доменного имени/......, для того чтобы дальше понимать какой
         //router у нас открыт "/", "/login","/sign-up"  и тд
         const urlRoute = window.location.pathname;
@@ -286,6 +285,16 @@ export class Router {
                 this.titleElement.innerText = newRoute.title + ' | Lumincoin Finance';
             }
 
+            //Подключение стилей
+            if (newRoute.styles && newRoute.styles.length > 0) {
+                //Подключение стилей
+                if (newRoute.styles && newRoute.styles.length > 0) {
+                    newRoute.styles.forEach(style => {
+                        FileUtils.loadPageStyle('/styles/' + style, this.stylesElement);
+                    });
+                }
+            }
+
             //Подгружаем HTML-страницы
             if (newRoute.filePathTemplate) {
                 let contentBlock = this.contentElement;
@@ -300,18 +309,6 @@ export class Router {
 
                 contentBlock.innerHTML =
                     await fetch(newRoute.filePathTemplate).then(response => response.text());
-
-
-                //Подключение стилей
-                if (newRoute.styles && newRoute.styles.length > 0) {
-                    //Подключение стилей
-                    if (newRoute.styles && newRoute.styles.length > 0) {
-                        newRoute.styles.forEach(style => {
-                            FileUtils.loadPageStyle('/styles/' + style, this.stylesElement);
-                        });
-                    }
-                }
-
 
                 //Подключение скриптов
                 if (newRoute.scripts && newRoute.scripts.length > 0) {
@@ -333,7 +330,6 @@ export class Router {
             history.pushState({}, '', '/');
         }
     }
-
 
     //Подгружаем имя и фамилию админа в сайдбар
     updateUserName() {

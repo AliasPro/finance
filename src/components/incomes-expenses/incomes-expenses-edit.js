@@ -1,16 +1,20 @@
-import {HttpUtils} from "../../utils/http-utils.js";
-import {UrlUtils} from "../../utils/url-utils.js";
+import { HttpUtils } from "../../utils/http-utils.js";
+import { UrlUtils } from "../../utils/url-utils.js";
+import { Balance } from "../balance/balance.js";
 
 export class IncomesExpensesEdit {
     constructor(openNewRoute) {
         this.openNewRoute = openNewRoute;
-
-        //Достаем id пользователя из url адреса
+        this.balance = new Balance(openNewRoute, false);
+        
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
             return this.openNewRoute('/');
         }
+
+        this.id = id;
+        this.incomesExpensesOriginalData = null;
 
         this.typeSelectElement = document.getElementById('typeSelect');
         this.categorySelectElement = document.getElementById('categorySelect');
@@ -21,12 +25,13 @@ export class IncomesExpensesEdit {
         this.dateErrorElement = document.getElementById('dateError');
         this.commentErrorElement = document.getElementById('commentError');
 
-
-        document.getElementById('updateButton').addEventListener('click', this.updateIncomesExpenses.bind(this));
+        const updateButton = document.getElementById('updateButton');
+        if (updateButton) {
+            updateButton.addEventListener('click', this.updateIncomesExpenses.bind(this));
+        }
 
         this.init(id).then();
     }
-
 
     async init(id) {
         const orderData = await this.getIncomesExpenses(id);
@@ -52,18 +57,15 @@ export class IncomesExpensesEdit {
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
-            console.log(result.response.message);
-            return 
-            // alert('Возникла ошибка при запросе доходов/расходов');
+            console.log(result.response?.message);
+            return;
         }
 
-        // incomesExpensesOriginalData - изначальные данные доходов/расходов
         this.incomesExpensesOriginalData = result.response;
         return result.response;
     }
 
-
-    async getIncomesCategory(currentCategoryId) {
+    async getIncomesCategory(currentCategoryTitle) {
         const result = await HttpUtils.request('/categories/income');
 
         if (result.redirect) {
@@ -71,16 +73,14 @@ export class IncomesExpensesEdit {
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
-            console.log(result.response.message);
-            return 
-            // alert('Возникла ошибка при запросе доходов');
+            console.log(result.response?.message);
+            return;
         }
 
-        this.CategorySelect(result.response, currentCategoryId);
+        this.CategorySelect(result.response, currentCategoryTitle);
     }
 
-
-    async getExpensesCategory(currentCategoryId) {
+    async getExpensesCategory(currentCategoryTitle) {
         const result = await HttpUtils.request('/categories/expense');
 
         if (result.redirect) {
@@ -88,36 +88,32 @@ export class IncomesExpensesEdit {
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
-            console.log(result.response.message);
-            return 
-            // alert('Возникла ошибка при запросе расходов');
+            console.log(result.response?.message);
+            return;
         }
 
-        this.CategorySelect(result.response, currentCategoryId);
+        this.CategorySelect(result.response, currentCategoryTitle);
     }
 
-
-    CategorySelect(categories, currentCategoryId) {
-        this.categorySelectElement.innerHTML = ''; // Очищаем предыдущие опции
+    CategorySelect(categories, currentCategoryTitle) {
+        this.categorySelectElement.innerHTML = '';
 
         categories.forEach(category => {
             const option = document.createElement('option');
             option.value = category.id;
             option.innerText = category.title;
-            if (currentCategoryId === category.title) {
+            if (currentCategoryTitle === category.title) {
                 option.selected = true;
             }
             this.categorySelectElement.appendChild(option);
         });
     }
 
-
     showInfo(info) {
-        // Подгружаем инфу в ИНПУТЫ
         this.typeSelectElement.value = info.type;
         this.amountInputElement.value = info.amount;
         this.dateInputElement.value = info.date;
-        this.commentInputElement.value = info.comment;
+        this.commentInputElement.value = info.comment || '';
     }
 
     validateForm() {
@@ -147,53 +143,41 @@ export class IncomesExpensesEdit {
         return isValid;
     }
 
-
     async updateIncomesExpenses(e) {
         e.preventDefault();
 
-        if (this.validateForm()) {
-
-            //Отредактированные данные доходов/расходов
-            const changedData = {};
-            console.log(changedData)
-            if (((this.typeSelectElement.value !== this.incomesExpensesOriginalData.type)) || ((this.typeSelectElement.value === this.incomesExpensesOriginalData.type))) {
-                changedData.type = this.typeSelectElement.value;
-            }
-            if (((Number(this.categorySelectElement.value) !== this.incomesExpensesOriginalData.category_id)) || ((Number(this.categorySelectElement.value) === this.incomesExpensesOriginalData.category_id))) {
-                changedData.category_id = Number(this.categorySelectElement.value);
-            }
-            //Поле суммы дохода/расхода
-            if ((parseInt(this.amountInputElement.value) !== parseInt(this.incomesExpensesOriginalData.amount)) || (parseInt(this.amountInputElement.value) === parseInt(this.incomesExpensesOriginalData.amount))) {
-                changedData.amount = parseInt(this.amountInputElement.value);
-            }
-            //Поле даты дохода/расхода
-            if (((this.dateInputElement.value !== this.incomesExpensesOriginalData.date)) || ((this.dateInputElement.value === this.incomesExpensesOriginalData.date))) {
-                changedData.date = this.dateInputElement.value;
-            }
-            //Поле комментария дохода/расхода
-            if (((this.commentInputElement.value !== this.incomesExpensesOriginalData.comment)) || ((this.commentInputElement.value === this.incomesExpensesOriginalData.comment))) {
-                changedData.comment = this.commentInputElement.value;
-            }
-
-            //Object.keys(changedData) - проверит по ключам есть ли в объекте поля name, lastName ид, то есть проверка
-            //что у нас объект не пустой!!! и только тогда отправляем запрос с изменениями на бэкенд!!!
-
-            if (Object.keys(changedData).length > 0) {
-                //request
-                const result = await HttpUtils.request('/operations/' + this.incomesExpensesOriginalData.id, 'PUT', true, changedData);
-
-                if (result.redirect) {
-                    return this.openNewRoute(result.redirect);
-                }
-
-
-                if (result.error || !result.response || (result.response && result.response.error)) {
-                    return 
-                    // alert('Возникла ошибка при редактировании данных дохода/расхода');
-                }
-
-                return this.openNewRoute('/incomes-expenses');
-            }
+        if (!this.validateForm()) {
+            return;
         }
+
+        if (!this.incomesExpensesOriginalData) {
+            alert('Данные операции не загружены');
+            return;
+        }
+
+        // Отправляем ВСЕ данные
+        const updateData = {
+            type: this.typeSelectElement.value,
+            category_id: Number(this.categorySelectElement.value),
+            amount: parseInt(this.amountInputElement.value),
+            date: this.dateInputElement.value,
+            comment: this.commentInputElement.value
+        };
+
+        console.log('Sending update data:', updateData);
+
+        const result = await HttpUtils.request('/operations/' + this.incomesExpensesOriginalData.id, 'PUT', true, updateData);
+
+        if (result.redirect) {
+            return this.openNewRoute(result.redirect);
+        }
+
+        if (result.error || !result.response) {
+            alert('Возникла ошибка при редактировании данных дохода/расхода');
+            return;
+        }
+
+        await this.balance.updateBalance();
+        this.openNewRoute('/incomes-expenses');
     }
 }
