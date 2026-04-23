@@ -138,3 +138,24 @@ a.btn-delete {
 
 
 
+.main {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.categories {
+    width: 100%;
+    margin: 0;
+    padding-left: 20px; /* если нужен отступ слева */
+}
+
+.chart {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+        margin-top: 100px;
+}

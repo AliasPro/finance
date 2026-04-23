@@ -1,16 +1,21 @@
 <div class="burger-icon" id="burger-icon">&#9776;</div>
 <main class="d-flex overflow-y: hidden">
-    <div class="d-flex flex-column flex-shrink-0 p-3 bg-white sidebar" id="sidebar"
-         style="width: 219px; min-height: 100vh; border-right: 1px solid #D9D9D9">
-        <a href="/" class="text-center mt-5 mb-2 text-decoration-none">
-            <img src="./../static/images/logo.png" alt="logo">
+    <div class="d-flex flex-column flex-shrink-0 bg-white sidebar" id="sidebar"
+         style="width: 219px; min-height: 100vh; border-right: 1px solid #D9D9D9; padding: 1rem 0;">
+        
+        <!-- Логотип -->
+        <a href="/" class="text-center mt-2 mb-3 text-decoration-none d-block" style="padding: 0 1rem;">
+            <img src="./../static/images/logo.png" alt="logo" width="120" height="auto">
         </a>
-        <hr>
-        <ul class="nav nav-pills flex-column mt-5 mb-auto">
+        
+        <!-- Линия во всю ширину -->
+        <div style="border-bottom: 1px solid #D9D9D9; width: 100%; margin: 0;"></div>
+
+        <!-- Навигация -->
+        <ul class="nav nav-pills flex-column mt-5 mb-auto" style="padding: 0 1rem;">
             <li class="nav-item">
                 <a href="/" id="dashboard" class="d-flex flex-shrink-0 align-items-center nav-link"
-                   style="width: 184px" ;
-                   aria-current="page">
+                   style="width: 184px" aria-current="page">
                     <svg width="15" height="14" viewBox="0 0 15 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill-rule="evenodd" clip-rule="evenodd"
                               d="M1.5 12.3964V5.89641H2.5V12.3964C2.5 12.6726 2.72386 12.8964 3 12.8964H12C12.2761 12.8964 12.5 12.6726 12.5 12.3964V5.89641H13.5V12.3964C13.5 13.2248 12.8284 13.8964 12 13.8964H3C2.17157 13.8964 1.5 13.2248 1.5 12.3964Z"
@@ -60,11 +65,17 @@
                 </div>
             </li>
         </ul>
-        <div class="balance" id="balance">
-            Баланс: <span class="fw-bold">500$</span>
+
+        <!-- Баланс -->
+        <div class="balance" id="balance" style="padding: 0 1rem;">
+            Баланс: <span class="fw-bold" style="color: #0d6efd;">0$</span>
         </div>
-        <hr>
-        <div class="dropdown">
+        
+        <!-- Линия во всю ширину -->
+        <div style="border-bottom: 1px solid #D9D9D9; width: 100%; margin: 0.5rem 0;"></div>
+
+        <!-- Пользовательское меню -->
+        <div class="dropdown" style="padding: 0 1rem;">
             <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle"
                data-bs-toggle="dropdown" aria-expanded="false">
                 <img src="../static/images/avatar.png" alt="" width="32" height="32" class="rounded-circle me-2">

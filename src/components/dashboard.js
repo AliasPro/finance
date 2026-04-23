@@ -1,8 +1,9 @@
-import {AuthUtils} from "../utils/auth-utils";
-import {HttpUtils} from "../utils/http-utils";
+import { AuthUtils } from "../utils/auth-utils";
+import { HttpUtils } from "../utils/http-utils";
+import { Balance } from "./balance/balance";
 
-var incomeChart;
-var expensesChart;
+let incomeChart;
+let expensesChart;
 
 
 function createCharts(incomeData, incomeLabels, expenseData, expenseLabels) {
@@ -62,12 +63,12 @@ export class Dashboard {
     constructor(openNewRoute) {
 
         this.openNewRoute = openNewRoute;
-
+        this.balance = new Balance(openNewRoute, true);
         //Если пользователь не имеет accessToken, т.е он не залогинен, то переводим его на стр. логин
-        // if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey)) {
-        //     return this.openNewRoute('/login');
-        // }
-
+        if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey)) {
+            return this.openNewRoute('/login');
+        }
+        this.getOperationsDay().then();
         this.filterButtons = document.querySelectorAll('.btn-filter');
         this.startDateInput = document.getElementById('dateFrom');
         this.endDateInput = document.getElementById('dateTo');
@@ -76,8 +77,6 @@ export class Dashboard {
         this.handleFilterButtonClick();
     }
 
-
-
     handleFilterButtonClick(e) {
         this.filterButtons.forEach(button => {
             button.addEventListener('click', (e) => {
@@ -85,7 +84,6 @@ export class Dashboard {
             });
         });
     }
-
 
     handleFilterButton(e) {
         this.filterButtons.forEach(button => {
@@ -101,7 +99,6 @@ export class Dashboard {
                 this.clearDateInputs();
             }
         }
-
 
         const filterType = e.currentTarget.id;
         switch (filterType) {
@@ -128,7 +125,6 @@ export class Dashboard {
         }
     }
 
-
     clearDateInputs() {
         this.startDateInput.value = '';
         this.endDateInput.value = '';
@@ -140,7 +136,7 @@ export class Dashboard {
             return this.openNewRoute(result.redirect);
         }
         if (result.error || !result.response) {
-            return; 
+            return;
             // alert('Возникла ошибка при запросе операций доходов/расходов');
         }
         let operations = result.response;
@@ -158,7 +154,6 @@ export class Dashboard {
         }
         let operations = result.response;
         this.updateCharts(operations);
-
     }
 
     async getOperationsMonth() {
@@ -167,7 +162,7 @@ export class Dashboard {
             return this.openNewRoute(result.redirect);
         }
         if (result.error || !result.response) {
-            return; 
+            return;
             // alert('Возникла ошибка при запросе операций доходов/расходов');
         }
         let operations = result.response;
@@ -180,7 +175,7 @@ export class Dashboard {
             return this.openNewRoute(result.redirect);
         }
         if (result.error || !result.response) {
-            return 
+            return
             // alert('Возникла ошибка при запросе операций доходов/расходов');
         }
         let operations = result.response;
@@ -193,7 +188,7 @@ export class Dashboard {
             return this.openNewRoute(result.redirect);
         }
         if (result.error || !result.response) {
-            return 
+            return
             // alert('Возникла ошибка при запросе операций доходов/расходов');
         }
         let operations = result.response;
@@ -214,7 +209,7 @@ export class Dashboard {
             return this.openNewRoute(result.redirect);
         }
         if (result.error || !result.response) {
-            return 
+            return
             // alert('Возникла ошибка при запросе операций доходов/расходов');
         }
         let operations = result.response;
@@ -234,6 +229,32 @@ export class Dashboard {
         createCharts(incomeData, incomeLabels, expenseData, expenseLabels);
     }
 
+    async loadOperations(period, dateFrom = null, dateTo = null) {
+        let url = `/operations?period=${period}`;
+        if (period === 'interval' && dateFrom && dateTo) {
+            url += `&dateFrom=${dateFrom}&dateTo=${dateTo}`;
+        }
+
+        try {
+            const result = await HttpUtils.request(url);
+
+            if (result.redirect) {
+                return this.openNewRoute(result.redirect);
+            }
+
+            if (result.error || !result.response) {
+                console.error('Ошибка загрузки операций', result);
+                return;
+            }
+
+            // Обновляем баланс при смене фильтра
+            await this.balance.updateBalance();
+
+            this.updateCharts(result.response);
+        } catch (error) {
+            console.error('Ошибка при запросе операций', error);
+        }
+    }
 
     //Функция используется для группировки операций по категориям и добавления туда сумм
     groupByCategory(operations) {

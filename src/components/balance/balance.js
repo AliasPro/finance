@@ -1,44 +1,67 @@
 import {HttpUtils} from "../../utils/http-utils.js";
 
+// Создаем глобальный объект для хранения подписчиков
+const balanceSubscribers = [];
+
+// Функция для обновления баланса на всех страницах
+export async function refreshBalance() {
+    try {
+        const result = await HttpUtils.request('/balance');
+        if (!result.error && result.response) {
+            const newBalance = result.response.balance || 0;
+            // Уведомляем всех подписчиков
+            balanceSubscribers.forEach(callback => callback(newBalance));
+            return newBalance;
+        }
+    } catch (error) {
+        console.error('Ошибка обновления баланса:', error);
+    }
+    return 0;
+}
+
 export class Balance {
     constructor(openNewRoute) {
-
         this.openNewRoute = openNewRoute;
-
-        this.getBalance().then();
-    }
-
-    async getBalance() {
-        const result = await HttpUtils.request('/balance');
-        console.log(result)
-
-        if (result.redirect) {
-            return this.openNewRoute(result.redirect);
+        this.balanceElement = document.getElementById('balance');
+        this.balanceAmountElement = null;
+        
+        if (this.balanceElement) {
+            this.balanceAmountElement = this.balanceElement.querySelector('.fw-bold');
         }
-
-        // if (result.error || !result.response) {
-        //     return alert('Возникла ошибка при запросе баланса');
-        // }
-
-        let balances = result.response;
-        this.showBalance(balances);
+        
+        // Подписываемся на обновления баланса
+        balanceSubscribers.push((newBalance) => {
+            this.setBalanceValue(newBalance);
+        });
+        
+        // Загружаем начальный баланс
+        this.updateBalance();
     }
 
+    async updateBalance() {
+        try {
+            const result = await HttpUtils.request('/balance');
+            
+            if (result.redirect && this.openNewRoute) {
+                return this.openNewRoute(result.redirect);
+            }
 
-    showBalance(balances) {
-        const balanceElement = document.getElementById('balance');
-        const balanceAmountElement = balanceElement.querySelector('.fw-bold');
+            if (result.error || !result.response) {
+                this.setBalanceValue(0);
+                return;
+            }
 
-        // Очищаем существующий баланс
-        balanceAmountElement.innerText = '';
+            const balance = result.response.balance || 0;
+            this.setBalanceValue(balance);
+            
+        } catch (error) {
+            this.setBalanceValue(0);
+        }
+    }
 
-        // Проходимся по каждому полю объекта balances
-        for (let key in balances) {
-            // Создаем элемент для суммы баланса
-            const balanceAmount = document.createElement('span');
-            balanceAmount.className = 'fw-bold';
-            balanceAmount.innerText = `${balances.balance}$`;
-            balanceAmountElement.appendChild(balanceAmount);
+    setBalanceValue(value) {
+        if (this.balanceAmountElement) {
+            this.balanceAmountElement.innerText = `${value}$`;
         }
     }
 }

@@ -37,6 +37,9 @@
     .form-link {
         text-align: center;
     }
+    .categories-block {
+        width: calc(50% - 10px); /* 2 блока в строке */
+    }
 }
 
 
@@ -102,6 +105,9 @@
 
     .form {
         margin-top: 20px;
+    }
+      .categories-block {
+        width: 100%; /* 1 блок в строке */
     }
 }
 
