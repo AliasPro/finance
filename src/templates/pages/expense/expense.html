@@ -1,5 +1,5 @@
-<section class="content">
-    <div class="container">
+<section class="main" style="width: 100%;">
+    <div class="categories" style="width: 100%;">
         <h1 class="pt-3"><strong>Расходы</strong></h1>
 
         <div class="categories-blocks" id="expenses">
@@ -8,19 +8,21 @@
     </div>
 </section>
 
-<section class="modal d-none" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);">
+
+<!-- Модальное окно для подтверждения удаления категории расходов -->
+<div class="modal fade" id="deleteExpenseModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body p-4">
                 <div class="text-center">
-                    <h5 class="mb-4"><strong>Вы действительно хотите удалить категорию? Связанные доходы
-                            останутся без категории.</strong></h5>
-                    <div class="d-flex justify-content-center">
-                        <a href="#" class="btn btn-success btn-sm">Да, удалить</a>
-                        <a href="#" class="btn btn-danger btn-sm mx-2">Не удалять</a>
+                    <h5 class="mb-3" id="deleteExpenseMessage">Вы действительно хотите удалить категорию?</h5>
+                    <p class="mb-4 text-muted">Связанные расходы останутся без категории.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-success" id="confirmExpenseDelete">Да, удалить</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Не удалять</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</section>
+</div>

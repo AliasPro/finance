@@ -268,6 +268,14 @@ export class IncomesExpensesList {
             } else {
                 await this.getOperationsDay();
             }
+            const balanceSpan = document.querySelector('#balance .fw-bold');
+            if (balanceSpan) {
+                // Делаем запрос за новым балансом
+                const result = await HttpUtils.request('/balance');
+                if (!result.error && result.response) {
+                    balanceSpan.innerText = `${result.response.balance}$`;
+                }
+            }
         }
     }
 }

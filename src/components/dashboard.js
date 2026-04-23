@@ -2,8 +2,8 @@ import { AuthUtils } from "../utils/auth-utils";
 import { HttpUtils } from "../utils/http-utils";
 import { Balance } from "./balance/balance";
 
-var incomeChart;
-var expensesChart;
+let incomeChart;
+let expensesChart;
 
 
 function createCharts(incomeData, incomeLabels, expenseData, expenseLabels) {
@@ -68,7 +68,7 @@ export class Dashboard {
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey)) {
             return this.openNewRoute('/login');
         }
-
+        this.getOperationsDay().then();
         this.filterButtons = document.querySelectorAll('.btn-filter');
         this.startDateInput = document.getElementById('dateFrom');
         this.endDateInput = document.getElementById('dateTo');
@@ -229,7 +229,7 @@ export class Dashboard {
         createCharts(incomeData, incomeLabels, expenseData, expenseLabels);
     }
 
-       async loadOperations(period, dateFrom = null, dateTo = null) {
+    async loadOperations(period, dateFrom = null, dateTo = null) {
         let url = `/operations?period=${period}`;
         if (period === 'interval' && dateFrom && dateTo) {
             url += `&dateFrom=${dateFrom}&dateTo=${dateTo}`;
@@ -237,11 +237,11 @@ export class Dashboard {
 
         try {
             const result = await HttpUtils.request(url);
-            
+
             if (result.redirect) {
                 return this.openNewRoute(result.redirect);
             }
-            
+
             if (result.error || !result.response) {
                 console.error('Ошибка загрузки операций', result);
                 return;
@@ -249,7 +249,7 @@ export class Dashboard {
 
             // Обновляем баланс при смене фильтра
             await this.balance.updateBalance();
-            
+
             this.updateCharts(result.response);
         } catch (error) {
             console.error('Ошибка при запросе операций', error);
