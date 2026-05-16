@@ -1,95 +1,33 @@
-<section class="content">
-    <div class="container">
-        <h1 class="pt-5 pb-4"><strong>Доходы</strong></h1>
-
-        <div class="row">
-            <!-- Депозиты -->
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg h-100">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-3"><strong>Депозиты</strong></h2>
-                        <div class="mt-auto">
-                            <a href="/income-edit?id=1" class="btn btn-primary btn-sm me-2">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="1">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Зарплата -->
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg h-100">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-3"><strong>Зарплата</strong></h2>
-                        <div class="mt-auto">
-                            <a href="/income-edit?id=2" class="btn btn-primary btn-sm me-2">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="2">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Сбережения -->
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg h-100">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-3"><strong>Сбережения</strong></h2>
-                        <div class="mt-auto">
-                            <a href="/income-edit?id=3" class="btn btn-primary btn-sm me-2">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="3">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Инвестиции -->
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg h-100">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-3"><strong>Инвестиции</strong></h2>
-                        <div class="mt-auto">
-                            <a href="/income-edit?id=4" class="btn btn-primary btn-sm me-2">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="4">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Кнопка добавления новой категории -->
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg h-100">
-                    <a href="/income-create" class="text-decoration-none h-100">
-                        <div class="card-body d-flex flex-column align-items-center justify-content-center" style="min-height: 100px;">
-                            <i class="fas fa-plus" style="color: #adb5bd; font-size: 24px;"></i>
-                        </div>
-                    </a>
-                </div>
-            </div>
+<section class="main" style="width: 100%;">
+    <div class="categories" style="width: 100%;">
+        <h1 class="pt-3"><strong>Доходы</strong></h1>
+        <div class="categories-blocks" id="incomes">
         </div>
     </div>
 </section>
 
 <!-- Модальное окно для подтверждения удаления -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<div class="modal fade" id="deleteIncomeModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body p-4">
                 <div class="text-center">
-                    <h5 class="mb-4"><strong>Вы действительно хотите удалить категорию? Связанные доходы будут удалены навсегда.</strong></h5>
-                    <div class="d-flex justify-content-center">
-                        <a href="#" class="btn btn-success btn-sm me-2" id="confirmDeleteButton">Да, удалить</a>
-                        <a href="#" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Не удалять</a>
+                    <h5 class="mb-3" id="deleteIncomeMessage">Вы действительно хотите удалить категорию?</h5>
+                    <p class="mb-4 text-muted" id="deleteIncomeSubmessage">Связанные доходы останутся без категории.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-success" id="confirmIncomeDelete">Да, удалить</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Не удалять</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
+<!-- 
 <script>
     // Обработчик для кнопок удаления
     document.querySelectorAll('[data-bs-target="#deleteModal"]').forEach(button => {
-        button.addEventListener('click', function(e) {
+        button.addEventListener('click', function (e) {
             const id = this.getAttribute('data-id');
             const confirmButton = document.getElementById('confirmDeleteButton');
             if (confirmButton) {
@@ -97,28 +35,4 @@
             }
         });
     });
-</script>
-
-
-
-
-
-
-
-
-
-
-<!-- <div class="categories">
-    <h1>Доходы</h1>
-        <div class="categories-blocks" id="incomes"></div>
-    <div class="popup-container" id="popup">
-        <div class="popup">
-            Вы действительно хотите удалить категорию? Связанные доходы будут удалены навсегда.
-            <div class="button-popup">
-                <a href="/income" class="btn-create-popup" id="confirmDeleteButton">Да, удалить</a>
-                <a href="/income" class="btn-delete-popup" id="cancelDeleteButton">Не удалять</a>
-            </div>
-        </div>
-    </div>
-</div> -->
-
+</script> -->

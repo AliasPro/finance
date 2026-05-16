@@ -2,7 +2,6 @@
     background-color: #fff;
 }
 
-
 .sidebar .nav-link {
     display: flex;
     color: #000;
@@ -83,7 +82,6 @@
 
 }
 
-
 .dropdown-action-category.active svg path {
     fill: #fff;
 }
@@ -91,7 +89,6 @@
 .dropdown-action-category.active svg {
     transform: rotate(90deg);
 }
-
 
 .dropdown-menu-category {
     width: 100%;
@@ -104,7 +101,6 @@
     position: absolute;
     z-index: 1;
 }
-
 
 .dropdown-menu-category li {
     border-bottom: 1px solid #fff;

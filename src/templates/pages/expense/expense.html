@@ -1,145 +1,28 @@
-<section class="content">
-    <div class="container">
-        <h1 class="pt-5 pb-4"><strong>Расходы</strong></h1>
+<section class="main" style="width: 100%;">
+    <div class="categories" style="width: 100%;">
+        <h1 class="pt-3"><strong>Расходы</strong></h1>
 
-        <div class="row">
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Еда</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Жилье</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Здоровье</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Кафе</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Авто</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Одежда</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Развлечения</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Счета</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="card-title mb-2"><strong>Спорт</strong></h2>
-                        <div>
-                            <a href="/incomes/edit" class="btn btn-primary btn-sm">Редактировать</a>
-                            <a href="#" class="btn btn-danger btn-sm">Удалить</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card rounded-lg">
-                    <a href="/incomes/create" class="text-decoration-none h-100">
-                        <div class="card-body d-flex flex-column align-items-center justify-content-center"
-                            style="min-height: 100px;">
-                            <i class="fas fa-plus " style="color: #adb5bd;"></i>
-                        </div>
-                    </a>
-                </div>
-            </div>
+        <div class="categories-blocks" id="expenses">
+            
         </div>
     </div>
 </section>
 
-<section class="modal d-none" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);">
+
+<!-- Модальное окно для подтверждения удаления категории расходов -->
+<div class="modal fade" id="deleteExpenseModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body p-4">
                 <div class="text-center">
-                    <h5 class="mb-4"><strong>Вы действительно хотите удалить категорию? Связанные доходы
-                            останутся без категории.</strong></h5>
-                    <div class="d-flex justify-content-center">
-                        <a href="#" class="btn btn-success btn-sm">Да, удалить</a>
-                        <a href="#" class="btn btn-danger btn-sm mx-2">Не удалять</a>
+                    <h5 class="mb-3" id="deleteExpenseMessage">Вы действительно хотите удалить категорию?</h5>
+                    <p class="mb-4 text-muted">Связанные расходы останутся без категории.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-success" id="confirmExpenseDelete">Да, удалить</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Не удалять</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</section>
+</div>

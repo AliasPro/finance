@@ -3,10 +3,10 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require("copy-webpack-plugin");
 const Dotenv = require('dotenv-webpack');
 
-
 module.exports = {
-    entry: './src/app.js',
+    entry: './src/app.ts',
     mode: "development",
+    devtool: 'inline-source-map',
     output: {
         filename: 'app.js',
         path: path.resolve(__dirname, 'dist'),
@@ -20,40 +20,43 @@ module.exports = {
         port: 9001,
         historyApiFallback: true,
     },
-    plugins: [
-        new Dotenv,
-        new HtmlWebpackPlugin({
-            template: "./index.html"
-        }),
-        new CopyPlugin({
-            patterns: [
-                {from: "./src/templates", to: "templates"},
-                {from: "./src/styles", to: "styles"},
-                {from: "./src/static", to: "static"},
-                {from: "./bootstrap-5.2.3-examples/assets/dist/css/bootstrap.min.css", to: "css"},
-                {from: "./bootstrap-5.2.3-examples/assets/dist/js/bootstrap.bundle.min.js", to: "js"},
-                {from: "./bootstrap-5.2.3-examples/sidebars/sidebars.js", to: "js"},
-                {from: "./.env", to: "./"}
-            ],
-        }),
-    ],
+    resolve: {
+        extensions: [".tsx", ".ts", ".js"],
+    },
     module: {
         rules: [
+            {
+                test: /\.tsx?$/,
+                use: "ts-loader",
+                exclude: /node_modules/,
+            },
             {
                 test: /\.css$/i,
                 use: ["style-loader", "css-loader"],
             },
             {
-                test: /\.(woff|woff2|eot|ttf|ot)$/,
-                type: 'asset',
-                use: {
-                    loader: 'file-loader',
-                    options: {
-                        name: '[name].[ext]',
-                        outputPath: 'static/fonts',
-                    },
-                },
+                test: /\.(woff|woff2|eot|ttf|otf)$/,
+                type: 'asset/resource',
+                generator: {
+                    filename: 'static/fonts/[name][ext]'
+                }
             },
         ],
     },
+    plugins: [
+        new Dotenv(),
+        new HtmlWebpackPlugin({
+            template: "./index.html"
+        }),
+        new CopyPlugin({
+            patterns: [
+                { from: "./src/templates", to: "templates" },
+                { from: "./src/styles", to: "styles" },
+                { from: "./src/static", to: "static" },
+                { from: "./node_modules/bootstrap/dist/css/bootstrap.min.css", to: "css" },
+                { from: "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js", to: "js" },
+                { from: "./.env", to: "./" }
+            ],
+        }),
+    ],
 };
