@@ -1,10 +1,12 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+import { HttpUtils } from "../../utils/http-utils";
+
+type BalanceCallback = (newBalance: number) => void;
 
 // Создаем глобальный объект для хранения подписчиков
-const balanceSubscribers = [];
+const balanceSubscribers: BalanceCallback[] = [];
 
 // Функция для обновления баланса на всех страницах
-export async function refreshBalance() {
+export async function refreshBalance(): Promise<number> {
     try {
         const result = await HttpUtils.request('/balance');
         if (!result.error && result.response) {
@@ -20,28 +22,32 @@ export async function refreshBalance() {
 }
 
 export class Balance {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private balanceElement: HTMLElement | null;
+    private balanceAmountElement: HTMLElement | null;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
         this.balanceElement = document.getElementById('balance');
         this.balanceAmountElement = null;
-        
+
         if (this.balanceElement) {
             this.balanceAmountElement = this.balanceElement.querySelector('.fw-bold');
         }
-        
+
         // Подписываемся на обновления баланса
         balanceSubscribers.push((newBalance) => {
             this.setBalanceValue(newBalance);
         });
-        
+
         // Загружаем начальный баланс
         this.updateBalance();
     }
 
-    async updateBalance() {
+    async updateBalance(): Promise<void> {
         try {
             const result = await HttpUtils.request('/balance');
-            
+
             if (result.redirect && this.openNewRoute) {
                 return this.openNewRoute(result.redirect);
             }
@@ -53,13 +59,13 @@ export class Balance {
 
             const balance = result.response.balance || 0;
             this.setBalanceValue(balance);
-            
+
         } catch (error) {
             this.setBalanceValue(0);
         }
     }
 
-    setBalanceValue(value) {
+    setBalanceValue(value: number): void {
         if (this.balanceAmountElement) {
             this.balanceAmountElement.innerText = `${value}$`;
         }

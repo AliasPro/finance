@@ -1,14 +1,17 @@
-import {AuthUtils} from "../../utils/auth-utils.js";
-import {HttpUtils} from "../../utils/http-utils.js";
+import {AuthUtils} from "../../utils/auth-utils";
+import {HttpUtils} from "../../utils/http-utils";
 
 export class Logout {
-    constructor(openNewRoute) {
+        private openNewRoute: (url: string) => Promise<void>;
+
+    constructor(openNewRoute:(url: string) => Promise<void>) {
 
         this.openNewRoute = openNewRoute;
 
         //Если у пользователя нет accessToken, т.е он не зареган, то переводим его на стр. логина
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) || !AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)) {
-            return this.openNewRoute('/login');
+            this.openNewRoute('/login');
+            return;
         }
 
         this.logout().then();

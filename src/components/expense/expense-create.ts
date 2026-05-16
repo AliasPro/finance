@@ -1,17 +1,23 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+import { HttpUtils } from "../../utils/http-utils";
 
 
 export class ExpenseCreate {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private expenseCreateInputElement!: HTMLInputElement;
+    private expenseCreateErrorElement!: HTMLElement;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
 
-        document.getElementById('createButton').addEventListener('click', this.createExpense.bind(this));
-
-        this.expenseCreateInputElement = document.getElementById('expenseCreateInput');
-        this.expenseCreateErrorElement = document.getElementById('expense-create-error');
+        const createButton = document.getElementById('createButton');
+        if (createButton) {
+            createButton.addEventListener('click', this.createExpense.bind(this));
+        }
+        this.expenseCreateInputElement = document.getElementById('expenseCreateInput') as HTMLInputElement;
+        this.expenseCreateErrorElement = document.getElementById('expense-create-error') as HTMLInputElement;
     }
 
-    validateForm() {
+    private validateForm(): boolean {
         let isValid = true;
 
         if (this.expenseCreateInputElement.value) {
@@ -23,7 +29,7 @@ export class ExpenseCreate {
         return isValid;
     }
 
-    async createExpense(e) {
+    private async createExpense(e: Event): Promise<void> {
         e.preventDefault();
 
         if (this.validateForm()) {

@@ -1,28 +1,46 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+import { HttpUtils } from "../../utils/http-utils";
 
 export class SignUp {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private nameElement!: HTMLInputElement;
+    private nameErrorElement!: HTMLElement;
+    private lastNameElement!: HTMLInputElement;
+    private lastNameErrorElement!: HTMLElement;
+    private emailElement!: HTMLInputElement;
+    private emailErrorElement!: HTMLElement;
+    private passwordElement!: HTMLInputElement;
+    private passwordErrorElement!: HTMLElement;
+    private passwordRepeatElement!: HTMLInputElement;
+    private passwordRepeatErrorElement!: HTMLElement;
+    private rememberMeElement!: HTMLInputElement;
+    private commonErrorElement!: HTMLElement;
+
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
 
         this.openNewRoute = openNewRoute;
 
 
-        this.nameElement = document.getElementById('name');
-        this.nameErrorElement = document.getElementById('name-error');
-        this.lastNameElement = document.getElementById('last-name');
-        this.lastNameErrorElement = document.getElementById('last-name-error');
-        this.emailElement = document.getElementById('email');
-        this.emailErrorElement = document.getElementById('email-error');
-        this.passwordElement = document.getElementById('password');
-        this.passwordErrorElement = document.getElementById('password-error');
-        this.passwordRepeatElement = document.getElementById('password-repeat');
-        this.passwordRepeatErrorElement = document.getElementById('password-repeat-error');
-        this.rememberMeElement = document.getElementById('remember-me');
-        this.commonErrorElement = document.getElementById('common-error');
+        this.nameElement = document.getElementById('name') as HTMLInputElement;
+        this.nameErrorElement = document.getElementById('name-error') as HTMLElement;
+        this.lastNameElement = document.getElementById('last-name') as HTMLInputElement;
+        this.lastNameErrorElement = document.getElementById('last-name-error') as HTMLElement;
+        this.emailElement = document.getElementById('email') as HTMLInputElement;
+        this.emailErrorElement = document.getElementById('email-error') as HTMLElement;
+        this.passwordElement = document.getElementById('password') as HTMLInputElement;
+        this.passwordErrorElement = document.getElementById('password-error') as HTMLElement;
+        this.passwordRepeatElement = document.getElementById('password-repeat') as HTMLInputElement;
+        this.passwordRepeatErrorElement = document.getElementById('password-repeat-error') as HTMLElement;
+        this.rememberMeElement = document.getElementById('remember-me') as HTMLInputElement;
+        this.commonErrorElement = document.getElementById('common-error') as HTMLElement;
 
-        document.getElementById('process-button').addEventListener('click', this.signUp.bind(this));
+        const processButton = document.getElementById('process-button');
+        if (processButton) {
+            processButton.addEventListener('click', this.signUp.bind(this));
+        }
     }
 
-    validateForm() {
+    private validateForm(): boolean {
         let isValid = true;
 
         if (this.nameElement.value && this.nameElement.value.match(/^[А-ЯЁ][а-яё]+$/)) {
@@ -62,7 +80,7 @@ export class SignUp {
         return isValid;
     }
 
-    async signUp() {
+    private async signUp(): Promise<void> {
         this.commonErrorElement.style.display = 'none'
 
         if (this.validateForm()) {
@@ -74,13 +92,6 @@ export class SignUp {
                 password: this.passwordElement.value,
                 passwordRepeat: this.passwordRepeatElement.value,
             });
-
-
-            // if (result.response.error || !result.response || (result.response && (!result.response.user.name || !result.response.user.lastName || !result.response.user.email || !result.response.user.id))) {
-            //     this.commonErrorElement.style.display = 'block';
-            //     return;
-            // }
-
 
             // Переход на страницу-логина для дальнейшего входа в систему и для получения accessToken и refreshToken согласно ответу бекенда
             //тк со страницы регистрации accessToken и refreshToken мы не получаем от бекенда, а получаем их только после логина

@@ -1,27 +1,36 @@
-import {HttpUtils} from "../../utils/http-utils.js";
-import {UrlUtils} from "../../utils/url-utils.js";
+import type { Category } from "../../types/category.type";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
 
 
 export class IncomeEdit {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private incomeEditInputElement!: HTMLInputElement;
+    private incomeOriginalData!: Category;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
 
         //Достаем id пользователя из url адреса
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
-            return this.openNewRoute('/');
+            this.openNewRoute('/');
+            return;
         }
 
-        document.getElementById('updateButton').addEventListener('click', this.updateIncome.bind(this));
+        const updateButton = document.getElementById('updateButton');
+        if (updateButton) {
+            updateButton.addEventListener('click', this.updateIncome.bind(this));
+        }
 
-        this.incomeEditInputElement = document.getElementById('incomeEditInput');
+        this.incomeEditInputElement = document.getElementById('incomeEditInput') as HTMLInputElement;
 
         this.init(id).then();
     }
 
 
-    async init(id) {
+    private async init(id: string): Promise<void> {
         const incomeData = await this.getIncome(id);
         if (incomeData) {
             this.showIncome(incomeData);
@@ -29,15 +38,17 @@ export class IncomeEdit {
     }
 
 
-    async getIncome(id) {
+    private async getIncome(id: string): Promise<Category | null> {
         const result = await HttpUtils.request('/categories/income/' + id);
 
         if (result.redirect) {
-            return this.openNewRoute(result.redirect);
+            this.openNewRoute(result.redirect);
+            return null;
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
-            return alert('Возникла ошибка при запросе дохода');
+            alert('Возникла ошибка при запросе дохода');
+            return null;
         }
 
 
@@ -48,17 +59,17 @@ export class IncomeEdit {
     }
 
 
-    showIncome(income) {
+    private showIncome(income: Category): void {
         //Подгружаем инфу в ИНПУТ - категорию дохода
         this.incomeEditInputElement.value = this.incomeOriginalData.title;
     }
 
 
-    async updateIncome(e) {
+   private async updateIncome(e:Event):Promise<void> {
         e.preventDefault();
 
         //В changedData объекте находятся отредактированные данные дохода
-        const changedData = {};
+        const changedData:Partial<Category> = {};
 
         //Поле категории дохода
         if (this.incomeEditInputElement.value !== this.incomeOriginalData.title) {

@@ -1,29 +1,46 @@
-import { HttpUtils } from "../../utils/http-utils.js";
-import { UrlUtils } from "../../utils/url-utils.js";
-import { Balance } from "../balance/balance.js";
+import type { Category } from "../../types/category.type";
+import type { OperationData } from "../../types/operation-data.type";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
+import { Balance } from "../balance/balance";
 
 export class IncomesExpensesEdit {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private balance: Balance;
+    private id: string | null = null;
+    private incomesExpensesOriginalData: OperationData | null = null;
+    private typeSelectElement!: HTMLSelectElement;
+    private categorySelectElement!: HTMLSelectElement;
+    private amountInputElement!: HTMLInputElement;
+    private dateInputElement!: HTMLInputElement;
+    private commentInputElement!: HTMLInputElement;
+    private amountErrorElement!: HTMLElement;
+    private dateErrorElement!: HTMLElement;
+    private commentErrorElement!: HTMLElement;
+
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
-        this.balance = new Balance(openNewRoute, false);
-        
+        this.balance = new Balance(openNewRoute);
+
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
-            return this.openNewRoute('/');
+            this.openNewRoute('/');
+            return;
         }
 
         this.id = id;
         this.incomesExpensesOriginalData = null;
 
-        this.typeSelectElement = document.getElementById('typeSelect');
-        this.categorySelectElement = document.getElementById('categorySelect');
-        this.amountInputElement = document.getElementById('amountInput');
-        this.dateInputElement = document.getElementById('dateInput');
-        this.commentInputElement = document.getElementById('commentInput');
-        this.amountErrorElement = document.getElementById('amountError');
-        this.dateErrorElement = document.getElementById('dateError');
-        this.commentErrorElement = document.getElementById('commentError');
+        this.typeSelectElement = document.getElementById('typeSelect') as HTMLSelectElement;
+        this.categorySelectElement = document.getElementById('categorySelect') as HTMLSelectElement;
+        this.amountInputElement = document.getElementById('amountInput') as HTMLInputElement;
+        this.dateInputElement = document.getElementById('dateInput') as HTMLInputElement;
+        this.commentInputElement = document.getElementById('commentInput') as HTMLInputElement;
+        this.amountErrorElement = document.getElementById('amountError') as HTMLElement;
+        this.dateErrorElement = document.getElementById('dateError') as HTMLElement;
+        this.commentErrorElement = document.getElementById('commentError') as HTMLElement;
 
         const updateButton = document.getElementById('updateButton');
         if (updateButton) {
@@ -33,7 +50,7 @@ export class IncomesExpensesEdit {
         this.init(id).then();
     }
 
-    async init(id) {
+    private async init(id: string): Promise<void> {
         const orderData = await this.getIncomesExpenses(id);
         if (orderData) {
             this.showInfo(orderData);
@@ -41,7 +58,7 @@ export class IncomesExpensesEdit {
         }
     }
 
-    async updateCategories(type, category) {
+    private async updateCategories(type: string, category: string): Promise<void> {
         if (type === 'income') {
             await this.getIncomesCategory(category);
         } else if (type === 'expense') {
@@ -49,23 +66,24 @@ export class IncomesExpensesEdit {
         }
     }
 
-    async getIncomesExpenses(id) {
+    private async getIncomesExpenses(id: string): Promise<OperationData | null> {
         const result = await HttpUtils.request('/operations/' + id);
 
         if (result.redirect) {
-            return this.openNewRoute(result.redirect);
+            this.openNewRoute(result.redirect);
+            return null;
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
             console.log(result.response?.message);
-            return;
+            return null;
         }
 
         this.incomesExpensesOriginalData = result.response;
         return result.response;
     }
 
-    async getIncomesCategory(currentCategoryTitle) {
+    private async getIncomesCategory(currentCategoryTitle: string): Promise<void> {
         const result = await HttpUtils.request('/categories/income');
 
         if (result.redirect) {
@@ -80,7 +98,7 @@ export class IncomesExpensesEdit {
         this.CategorySelect(result.response, currentCategoryTitle);
     }
 
-    async getExpensesCategory(currentCategoryTitle) {
+    private async getExpensesCategory(currentCategoryTitle: string): Promise<void> {
         const result = await HttpUtils.request('/categories/expense');
 
         if (result.redirect) {
@@ -95,12 +113,12 @@ export class IncomesExpensesEdit {
         this.CategorySelect(result.response, currentCategoryTitle);
     }
 
-    CategorySelect(categories, currentCategoryTitle) {
+    private CategorySelect(categories: Category[], currentCategoryTitle: string): void {
         this.categorySelectElement.innerHTML = '';
 
         categories.forEach(category => {
             const option = document.createElement('option');
-            option.value = category.id;
+            option.value = String(category.id);
             option.innerText = category.title;
             if (currentCategoryTitle === category.title) {
                 option.selected = true;
@@ -109,14 +127,14 @@ export class IncomesExpensesEdit {
         });
     }
 
-    showInfo(info) {
+    private showInfo(info: OperationData): void {
         this.typeSelectElement.value = info.type;
-        this.amountInputElement.value = info.amount;
+        this.amountInputElement.value = String(info.amount);
         this.dateInputElement.value = info.date;
         this.commentInputElement.value = info.comment || '';
     }
 
-    validateForm() {
+    private validateForm(): boolean {
         let isValid = true;
 
         if (this.amountInputElement.value) {
@@ -143,7 +161,7 @@ export class IncomesExpensesEdit {
         return isValid;
     }
 
-    async updateIncomesExpenses(e) {
+    private async updateIncomesExpenses(e: Event): Promise<void> {
         e.preventDefault();
 
         if (!this.validateForm()) {
@@ -178,6 +196,6 @@ export class IncomesExpensesEdit {
         }
 
         await this.balance.updateBalance();
-        this.openNewRoute('/incomes-expenses');
+        await this.openNewRoute('/incomes-expenses');
     }
 }

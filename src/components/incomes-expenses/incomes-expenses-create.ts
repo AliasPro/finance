@@ -1,21 +1,33 @@
-import { HttpUtils } from "../../utils/http-utils.js";
-import { UrlUtils } from "../../utils/url-utils.js";
-import { Balance } from "../balance/balance.js";
+import type { Category } from "../../types/category.type";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
+import { Balance } from "../balance/balance";
 
 
 export class IncomesExpensesCreate {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private balance: Balance;
+    private typeSelectElement!: HTMLSelectElement;
+    private categorySelectElement!: HTMLSelectElement;
+    private amountInputElement!: HTMLInputElement;
+    private dateInputElement!: HTMLInputElement;
+    private commentInputElement!: HTMLInputElement;
+    private amountErrorElement!: HTMLElement;
+    private dateErrorElement!: HTMLElement;
+    private commentErrorElement!: HTMLElement;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
-        this.balance = new Balance(openNewRoute, false);
+        this.balance = new Balance(openNewRoute);
         const urlType = UrlUtils.getUrlParam('type');
-        this.typeSelectElement = document.getElementById('typeSelect');
-        this.categorySelectElement = document.getElementById('categorySelect');
-        this.amountInputElement = document.getElementById('amountInput');
-        this.dateInputElement = document.getElementById('dateInput');
-        this.commentInputElement = document.getElementById('commentInput');
-        this.amountErrorElement = document.getElementById('amountError');
-        this.dateErrorElement = document.getElementById('dateError');
-        this.commentErrorElement = document.getElementById('commentError');
+        this.typeSelectElement = document.getElementById('typeSelect') as HTMLSelectElement;
+        this.categorySelectElement = document.getElementById('categorySelect') as HTMLSelectElement;
+        this.amountInputElement = document.getElementById('amountInput') as HTMLInputElement;
+        this.dateInputElement = document.getElementById('dateInput') as HTMLInputElement;
+        this.commentInputElement = document.getElementById('commentInput') as HTMLInputElement;
+        this.amountErrorElement = document.getElementById('amountError') as HTMLElement;
+        this.dateErrorElement = document.getElementById('dateError') as HTMLElement;
+        this.commentErrorElement = document.getElementById('commentError') as HTMLElement;
 
         // Устанавливаем тип в select
         if (urlType === 'expense') {
@@ -26,10 +38,14 @@ export class IncomesExpensesCreate {
         this.getCategories(this.typeSelectElement.value).then();
 
         this.typeSelectElement.addEventListener('change', this.onTypeChange.bind(this));
-        document.getElementById('createButton').addEventListener('click', this.saveIncomesExpenses.bind(this));
+
+        const createButton = document.getElementById('createButton');
+        if (createButton) {
+            createButton.addEventListener('click', this.saveIncomesExpenses.bind(this));
+        }
     }
 
-    async onTypeChange() {
+    private async onTypeChange(): Promise<void> {
         const selectedType = this.typeSelectElement.value;
         if (selectedType === 'income') {
             await this.getCategories('income');
@@ -38,7 +54,7 @@ export class IncomesExpensesCreate {
         }
     }
 
-    async getCategories(type) {
+    private async getCategories(type: string): Promise<void> {
         const result = await HttpUtils.request(`/categories/${type}`);
 
         if (result.redirect) {
@@ -52,17 +68,17 @@ export class IncomesExpensesCreate {
 
         this.categorySelectElement.innerHTML = ''; // Очищаем предыдущие опции
 
-        const categories = result.response;
+        const categories: Category[] = result.response;
         categories.forEach(category => {
             const option = document.createElement('option');
-            option.value = category.id;
+            option.value = String(category.id);
             option.innerText = category.title;
             this.categorySelectElement.appendChild(option);
         });
     }
 
 
-    validateForm() {
+    private validateForm(): boolean {
         let isValid = true;
 
         if (this.amountInputElement.value) {
@@ -89,7 +105,7 @@ export class IncomesExpensesCreate {
         return isValid;
     }
 
-    async saveIncomesExpenses(e) {
+    private async saveIncomesExpenses(e: Event): Promise<void> {
         e.preventDefault();
 
         if (this.validateForm()) {

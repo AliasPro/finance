@@ -1,5 +1,5 @@
-import "./styles/common.css"
-import {Router} from "./router.js";
+// import "./styles/common"
+import {Router} from "./router";
 
 class App {
     constructor() {

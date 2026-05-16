@@ -1,23 +1,27 @@
-import { HttpUtils } from "../../utils/http-utils.js";
-import { UrlUtils } from "../../utils/url-utils.js";
-import { Balance } from "../balance/balance.js";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
+import { Balance } from "../balance/balance";
 
 export class IncomesExpensesDelete {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private balance: Balance;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
-        this.balance = new Balance(openNewRoute, false);
+        this.balance = new Balance(openNewRoute);
         //Достаем id пользователя из url адреса
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
-            return this.openNewRoute('/');
+            this.openNewRoute('/');
+            return;
         }
 
         this.deleteIncomesExpenses(id).then();
     }
 
 
-   async deleteIncomesExpenses(id) {
+    private async deleteIncomesExpenses(id: string): Promise<void> {
         const result = await HttpUtils.request('/operations/' + id, 'DELETE', true);
 
         if (result.redirect) {
@@ -30,7 +34,7 @@ export class IncomesExpensesDelete {
 
         // Обновляем баланс после успешного удаления
         await this.balance.updateBalance();
-        
+
         return this.openNewRoute('/incomes-expenses');
     }
 }

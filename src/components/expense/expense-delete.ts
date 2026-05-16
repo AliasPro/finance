@@ -1,22 +1,25 @@
-import {HttpUtils} from "../../utils/http-utils.js";
-import {UrlUtils} from "../../utils/url-utils.js";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
 
 export class ExpenseDelete {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
 
         //Достаем id пользователя из url адреса
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
-            return this.openNewRoute('/');
+            this.openNewRoute('/');
+            return;
         }
 
         this.deleteExpense(id).then();
     }
 
 
-    async deleteExpense(id) {
+    private async deleteExpense(id: string): Promise<void> {
         //request
         const result = await HttpUtils.request('/categories/expense/' + id, 'DELETE', true);
 

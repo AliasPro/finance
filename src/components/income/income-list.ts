@@ -1,28 +1,38 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+// import type { Income } from "../../types/income.type";
+import type { Category } from "../../types/category.type";
+import { HttpUtils } from "../../utils/http-utils";
+
+declare const bootstrap: any;
 
 export class IncomeList {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private deleteId: number | null;
+    private deleteTitle: string | null;
+    private deleteModal: any;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
         this.deleteId = null;
-        
+        this.deleteTitle = null;
+
         // Инициализация модального окна
         const modalElement = document.getElementById('deleteIncomeModal');
         if (modalElement) {
             this.deleteModal = new bootstrap.Modal(modalElement);
         }
-        
+
         // Обработчик кнопки подтверждения
         const confirmBtn = document.getElementById('confirmIncomeDelete');
         if (confirmBtn) {
             confirmBtn.addEventListener('click', this.confirmDelete.bind(this));
         }
-        
+
         this.getIncomes().catch(error => {
             console.log('Ошибка при загрузке категорий доходов:', error);
         });
     }
 
-    async getIncomes() {
+    private async getIncomes(): Promise<void> {
         try {
             const result = await HttpUtils.request('/categories/income');
 
@@ -37,15 +47,15 @@ export class IncomeList {
 
             let incomes = result.response;
             this.showIncomes(incomes);
-            
+
         } catch (error) {
             console.log('Ошибка при запросе категорий доходов:', error);
         }
     }
 
-    showIncomes(incomes) {
+    private showIncomes(incomes: Category[]): void {
         const incomesContainer = document.getElementById('incomes');
-        
+
         if (!incomesContainer) {
             console.error('Элемент с id="incomes" не найден в DOM');
             return;
@@ -78,17 +88,17 @@ export class IncomeList {
             deleteButton.className = 'btn-delete';
             deleteButton.textContent = 'Удалить';
             deleteButton.style.cursor = 'pointer';
-            
+
             deleteButton.onclick = () => {
                 this.deleteId = income.id;
                 this.deleteTitle = income.title;
-                
+
                 // Обновляем текст в модальном окне
                 const messageElement = document.getElementById('deleteIncomeMessage');
                 if (messageElement) {
                     messageElement.innerHTML = `Вы действительно хотите удалить категорию <strong>"${income.title}"</strong>?`;
                 }
-                
+
                 if (this.deleteModal) {
                     this.deleteModal.show();
                 }
@@ -96,7 +106,7 @@ export class IncomeList {
 
             buttonsDiv.appendChild(editButton);
             buttonsDiv.appendChild(deleteButton);
-            
+
             incomeElement.appendChild(incomeTitle);
             incomeElement.appendChild(buttonsDiv);
             incomesContainer.appendChild(incomeElement);
@@ -105,38 +115,38 @@ export class IncomeList {
         this.addAddNewBlock(incomesContainer);
     }
 
-    async confirmDelete() {
+    private async confirmDelete(): Promise<void> {
         if (this.deleteId) {
             const result = await HttpUtils.request('/categories/income/' + this.deleteId, 'DELETE', true);
-            
+
             if (result.redirect) {
                 return this.openNewRoute(result.redirect);
             }
-            
+
             if (result.error) {
                 alert('Возникла ошибка при удалении категории');
                 return;
             }
-            
+
             if (this.deleteModal) {
                 this.deleteModal.hide();
             }
-            
+
             // Обновляем список
             await this.getIncomes();
         }
     }
 
-    addAddNewBlock(container) {
+    private addAddNewBlock(container: HTMLElement): void {
         const addNewLink = document.createElement('a');
         addNewLink.href = '/income-create';
         addNewLink.className = 'add-new-category';
         addNewLink.style.textDecoration = 'none';
-        
+
         const addNewDiv = document.createElement('div');
         addNewDiv.className = 'categories-block add-new';
         addNewDiv.innerHTML = '<span>+</span>';
-        
+
         addNewLink.appendChild(addNewDiv);
         container.appendChild(addNewLink);
     }

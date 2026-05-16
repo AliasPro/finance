@@ -1,28 +1,35 @@
-import { Dashboard } from "./components/dashboard.js";
-import { Login } from "./components/auth/login.js";
-import { SignUp } from "./components/auth/sign-up.js";
-import { FileUtils } from "./utils/file-utils.js";
-import { Logout } from "./components/auth/logout.js";
-import { IncomeList } from "./components/income/income-list.js";
-import { IncomeDelete } from "./components/income/income-delete.js";
-import { IncomeEdit } from "./components/income/income-edit.js";
-import { IncomeCreate } from "./components/income/income-create.js";
-import { ExpenseList } from "./components/expense/expense-list.js";
-import { ExpenseDelete } from "./components/expense/expense-delete.js";
-import { ExpenseEdit } from "./components/expense/expense-edit.js";
-import { ExpenseCreate } from "./components/expense/expense-create.js";
-import { IncomesExpensesList } from "./components/incomes-expenses/incomes-expenses-list.js";
-import { IncomesExpensesDelete } from "./components/incomes-expenses/incomes-expenses-delete.js";
-import { IncomesExpensesCreate } from "./components/incomes-expenses/incomes-expenses-create.js";
-import { IncomesExpensesEdit } from "./components/incomes-expenses/incomes-expenses-edit.js";
-import { AuthUtils } from "./utils/auth-utils.js";
-import { Balance } from "./components/balance/balance.js";
-import { HandleLClickSidebar } from "./utils/handle-click-sidebar.js";
-
+import { Dashboard } from "./components/dashboard";
+import { Login } from "./components/auth/login";
+import { SignUp } from "./components/auth/sign-up";
+import { FileUtils } from "./utils/file-utils";
+import { Logout } from "./components/auth/logout";
+import { IncomeList } from "./components/income/income-list";
+import { IncomeDelete } from "./components/income/income-delete";
+import { IncomeEdit } from "./components/income/income-edit";
+import { IncomeCreate } from "./components/income/income-create";
+import { ExpenseList } from "./components/expense/expense-list";
+import { ExpenseDelete } from "./components/expense/expense-delete";
+import { ExpenseEdit } from "./components/expense/expense-edit";
+import { ExpenseCreate } from "./components/expense/expense-create";
+import { IncomesExpensesList } from "./components/incomes-expenses/incomes-expenses-list";
+import { IncomesExpensesDelete } from "./components/incomes-expenses/incomes-expenses-delete";
+import { IncomesExpensesCreate } from "./components/incomes-expenses/incomes-expenses-create";
+import { IncomesExpensesEdit } from "./components/incomes-expenses/incomes-expenses-edit";
+import { AuthUtils } from "./utils/auth-utils";
+import { Balance } from "./components/balance/balance";
+import { HandleLClickSidebar } from "./utils/handle-click-sidebar";
+import type { RouteType } from "./types/route.type";
 
 
 export class Router {
+    readonly stylesElement: HTMLElement | null;
+    readonly titleElement: HTMLElement | null;
+    readonly contentElement: HTMLElement | null;
 
+    private routes: RouteType[];
+
+    private profileNameElement: HTMLElement | null;
+    private userName: string | null;
 
     constructor() {
         this.stylesElement = document.getElementById('styles');
@@ -30,6 +37,9 @@ export class Router {
         this.contentElement = document.getElementById('content');
 
         this.initEvents();
+
+        this.profileNameElement = null;
+        this.userName = null;
 
         this.routes = [
             {
@@ -199,7 +209,7 @@ export class Router {
     }
 
 
-    initEvents() {
+    private initEvents(): void {
         //Когда пользователь первый раз загрузил приложение, весь контент на нашей странице загрузился, то вызываем функцию
         window.addEventListener('DOMContentLoaded', this.activateRoute.bind(this));
         //popstate - это специальное событие, когда URL меняется, когда мы перешли на какую-то другую страницу
@@ -209,22 +219,22 @@ export class Router {
 
 
     //Функционал async openNewRoute(url) переход на новую страницу!!! ВАЖНО!!! Без перезагрузки всего приложения!!!
-    async openNewRoute(url) {
+    public async openNewRoute(url: string): Promise<void> {
         //const currentRoute - старый url-роут
-        const currentRoute = window.location.pathname;
+        const currentRoute: string = window.location.pathname;
         //history.pushState - новый url-роут
         history.pushState({}, '', url);
         await this.activateRoute(null, currentRoute);
     }
 
 
-    async clickHandler(e) {
+    private async clickHandler(e: MouseEvent): Promise<void> {
 
-        let element = null;
-        if (e.target.nodeName === 'A') {
-            element = e.target;
-        } else if (e.target.parentNode.nodeName === 'A') {
-            element = e.target.parentNode;
+        let element: HTMLAnchorElement | null = null;
+        if ((e.target as HTMLElement).nodeName === 'A') {
+            element = e.target as HTMLAnchorElement;
+        } else if ((e.target as HTMLElement).parentNode?.nodeName === 'A') {
+            element = (e.target as HTMLElement).parentNode as HTMLAnchorElement;
         }
 
         if (element) {
@@ -240,7 +250,7 @@ export class Router {
     }
 
 
-    async activateRoute(e, oldRoute = null) {
+    private async activateRoute(e: Event | null, oldRoute: string | null = null): Promise<void> {
         if (oldRoute) {
             const currentRoute = this.routes.find(item => {
                 return item.route === oldRoute;
@@ -282,7 +292,9 @@ export class Router {
             //Подгружаем заголовки
             if (newRoute.title) {
                 //Заголовок страницы будет подгружаться нужный нам в зависимости от страницы
-                this.titleElement.innerText = newRoute.title + ' | Lumincoin Finance';
+                if (this.titleElement) {
+                    this.titleElement.innerText = newRoute.title + ' | Lumincoin Finance';
+                }
             }
 
             //Подключение стилей
@@ -290,7 +302,7 @@ export class Router {
                 //Подключение стилей
                 if (newRoute.styles && newRoute.styles.length > 0) {
                     newRoute.styles.forEach(style => {
-                        FileUtils.loadPageStyle('/styles/' + style, this.stylesElement);
+                        FileUtils.loadPageStyle('/styles/' + style, this.stylesElement as HTMLLinkElement | null);
                     });
                 }
             }
@@ -300,15 +312,17 @@ export class Router {
                 let contentBlock = this.contentElement;
                 //Подгружаем Layout-страницу, если она используется в роуте
                 if (newRoute.useLayout) {
-                    this.contentElement.innerHTML =
-                        await fetch(newRoute.useLayout).then(response => response.text());
-                    contentBlock = document.getElementById('content-layout');
-
+                    if (this.contentElement) {
+                        this.contentElement.innerHTML =
+                            await fetch(newRoute.useLayout).then(response => response.text());
+                        contentBlock = document.getElementById('content-layout');
+                    }
                     this.activateMenuItem(newRoute);
                 }
-
-                contentBlock.innerHTML =
-                    await fetch(newRoute.filePathTemplate).then(response => response.text());
+                if (contentBlock) {
+                    contentBlock.innerHTML =
+                        await fetch(newRoute.filePathTemplate).then(response => response.text());
+                }
 
                 //Подключение скриптов
                 if (newRoute.scripts && newRoute.scripts.length > 0) {
@@ -332,15 +346,20 @@ export class Router {
     }
 
     //Подгружаем имя и фамилию админа в сайдбар
-    updateUserName() {
+    private updateUserName(): void {
+
         this.profileNameElement = document.getElementById('profile-name');
         if (this.profileNameElement) {
             this.userName = null; // Очищаем старое имя
             let userInfo = AuthUtils.getAuthInfo(AuthUtils.userInfoTokenKey);
-            if (userInfo) {
-                userInfo = JSON.parse(userInfo);
-                if (userInfo && userInfo.name) {
-                    this.userName = userInfo.name;
+            if (userInfo && typeof userInfo === 'string') {
+                try {
+                    const userInfoObj = JSON.parse(userInfo);
+                    if (userInfoObj && userInfoObj.name) {
+                        this.userName = userInfoObj.name;
+                    }
+                } catch (error) {
+                    console.error('Ошибка парсинга userInfo:', error);
                 }
             }
             this.profileNameElement.innerText = this.userName || ''; // Обновляем имя в элементе
@@ -349,13 +368,13 @@ export class Router {
 
 
     //Функция активации пунктов меню
-    activateMenuItem(route) {
+    private activateMenuItem(route: RouteType): void {
         let buttonCategoryElement = document.getElementById('button-category');
         let dropdownMenuElement = document.getElementById('dropdown-menu');
         let dropdownActionElement = document.getElementById('dropdown-action');
 
         document.querySelectorAll('.sidebar .nav-link').forEach(item => {
-            const href = item.getAttribute('href');
+            const href: string | null = item.getAttribute('href') || '';
 
             if ((route.route.includes(href) && href !== '/') || (route.route === '/' && href === '/')) {
                 item.classList.add('active');
@@ -364,24 +383,36 @@ export class Router {
             }
         })
 
-        buttonCategoryElement.onclick = () => {
-            document.querySelectorAll('.sidebar .nav-link').forEach(item => {
-                const href = item.getAttribute('href');
-                item.classList.remove('active');
-            });
-            const isActive = buttonCategoryElement.classList.toggle('active');
-            dropdownMenuElement.style.display = isActive ? 'block' : 'none';
-            dropdownActionElement.classList.toggle('active');
-        };
+        if (buttonCategoryElement) {
+            buttonCategoryElement.onclick = () => {
+                document.querySelectorAll('.sidebar .nav-link').forEach(item => {
+                    const href = item.getAttribute('href');
+                    item.classList.remove('active');
+                });
+                const isActive = buttonCategoryElement.classList.toggle('active');
+                if (dropdownMenuElement) {
+                    dropdownMenuElement.style.display = isActive ? 'block' : 'none';
+                }
+                if (dropdownActionElement) {
+                    dropdownActionElement.classList.toggle('active');
+                };
+            }
+        }
 
         document.querySelectorAll('.dropdown-item').forEach(item => {
             const href = item.getAttribute('href');
 
             if ((route.route === '/expense' && (href === '/expense')) || (route.route === '/income' && (href === '/income'))) {
                 item.classList.add('active');
-                dropdownMenuElement.style.display = 'block';
-                buttonCategoryElement.classList.toggle('active');
-                dropdownActionElement.classList.toggle('active');
+                if (dropdownMenuElement) {
+                    dropdownMenuElement.style.display = 'block';
+                }
+                if (buttonCategoryElement) {
+                    buttonCategoryElement.classList.toggle('active');
+                }
+                if (dropdownActionElement) {
+                    dropdownActionElement.classList.toggle('active');
+                }
             }
         })
     }

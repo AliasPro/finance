@@ -1,17 +1,25 @@
-import {HttpUtils} from "../../utils/http-utils.js";
+import { HttpUtils } from "../../utils/http-utils";
 
 
 export class IncomeCreate {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private incomeCreateInputElement!: HTMLInputElement;
+    private incomeCreateErrorElement!: HTMLElement;
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
 
-        document.getElementById('createButton').addEventListener('click', this.createIncome.bind(this));
 
-        this.incomeCreateInputElement = document.getElementById('incomeCreateInput');
-        this.incomeCreateErrorElement = document.getElementById('income-create-error');
+        const createButton = document.getElementById('createButton');
+        if (createButton) {
+            createButton.addEventListener('click', this.createIncome.bind(this));
+        }
+
+        this.incomeCreateInputElement = document.getElementById('incomeCreateInput') as HTMLInputElement;
+        this.incomeCreateErrorElement = document.getElementById('income-create-error') as HTMLInputElement;
     }
 
-    validateForm() {
+    private validateForm(): boolean {
         let isValid = true;
 
         if (this.incomeCreateInputElement.value) {
@@ -23,7 +31,7 @@ export class IncomeCreate {
         return isValid;
     }
 
-    async createIncome(e) {
+    private async createIncome(e: Event): Promise<void> {
         e.preventDefault();
 
         if (this.validateForm()) {

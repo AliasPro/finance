@@ -1,15 +1,21 @@
-import config from "../config/config.js";
-import {AuthUtils} from "./auth-utils.js";
+import config from "../config/config";
+import type { RequestResult } from "../types/request-result.type";
+import { AuthUtils } from "./auth-utils";
 
 
 export class HttpUtils {
-    static async request(url, method = 'GET', useAuth = true, body = null) {
-        const result = {
+    static async request(
+        url: string,
+        method: string = 'GET',
+        useAuth: boolean = true,
+        body: any = null): Promise<RequestResult> {
+
+        const result: RequestResult = {
             error: false,
             response: null,
         };
 
-        const params = {
+        const params: RequestInit = {
             method: method,
             headers: {
                 'Content-type': 'application/json',
@@ -17,12 +23,12 @@ export class HttpUtils {
             },
         };
 
-        let token = null;
+        let token: string | null = null;
 
         if (useAuth) {
-            token = AuthUtils.getAuthInfo(AuthUtils.accessTokenKey);
+            token = AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) as string | null;
             if (token) {
-                params.headers['x-auth-token'] = token;
+                (params.headers as Record<string, string>)['x-auth-token'] = token;
             }
         }
 

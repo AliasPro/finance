@@ -1,7 +1,7 @@
 export class FileUtils {
 
     //Подключения скриптов
-    static loadPageScript(src) {
+    static loadPageScript(src:string):void {
             const script = document.createElement('script');
             script.src = src;
             //Добавляем нужную строку скриптов в конец body пример: <script src="../../plugins/datatables/jquery.dataTables.min.js"></script>
@@ -10,7 +10,7 @@ export class FileUtils {
 
 
     //Так же сделаем для подключения стилей
-    static loadPageStyle(src, insertBeforeElement) {
+    static loadPageStyle(src:string, insertBeforeElement:HTMLLinkElement|null):void {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         link.type = 'text/css';

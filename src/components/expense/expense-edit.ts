@@ -1,27 +1,37 @@
-import {HttpUtils} from "../../utils/http-utils.js";
-import {UrlUtils} from "../../utils/url-utils";
+import type { Category } from "../../types/category.type";
+import { HttpUtils } from "../../utils/http-utils";
+import { UrlUtils } from "../../utils/url-utils";
 
 
 export class ExpenseEdit {
-    constructor(openNewRoute) {
+    private openNewRoute: (url: string) => Promise<void>;
+    private expenseEditInputElement!: HTMLInputElement;
+    private expenseOriginalData!: Category;
+
+
+    constructor(openNewRoute: (url: string) => Promise<void>) {
         this.openNewRoute = openNewRoute;
 
         //Достаем id пользователя из url адреса
         const id = UrlUtils.getUrlParam('id');
 
         if (!id) {
-            return this.openNewRoute('/');
+            this.openNewRoute('/');
+            return;
+        }
+        const updateButton = document.getElementById('updateButton')
+        if (updateButton) {
+            updateButton.addEventListener('click', this.updateExpense.bind(this));
+
         }
 
-        document.getElementById('updateButton').addEventListener('click', this.updateExpense.bind(this));
-
-        this.expenseEditInputElement = document.getElementById('expenseEditInput');
+        this.expenseEditInputElement = document.getElementById('expenseEditInput') as HTMLInputElement;
 
         this.init(id).then();
     }
 
 
-    async init(id) {
+    private async init(id: string): Promise<void> {
         const expenseData = await this.getExpense(id);
         if (expenseData) {
             this.showExpense(expenseData);
@@ -29,15 +39,17 @@ export class ExpenseEdit {
     }
 
 
-    async getExpense(id) {
+    private async getExpense(id: string): Promise<Category | null> {
         const result = await HttpUtils.request('/categories/expense/' + id);
 
         if (result.redirect) {
-            return this.openNewRoute(result.redirect);
+            this.openNewRoute(result.redirect);
+            return null;
         }
 
         if (result.error || !result.response || (result.response && result.response.error)) {
-            return alert('Возникла ошибка при запросе дохода');
+            alert('Возникла ошибка при запросе дохода');
+            return null;
         }
 
         // expenseOriginalData - изначальные данные расхода
@@ -46,17 +58,17 @@ export class ExpenseEdit {
     }
 
 
-    showExpense(expense) {
+    private showExpense(expense: Category): void {
         //Подгружаем инфу в ИНПУТ - категорию расхода
         this.expenseEditInputElement.value = this.expenseOriginalData.title;
     }
 
 
-    async updateExpense(e) {
+    private async updateExpense(e: Event): Promise<void> {
         e.preventDefault();
 
         //В changedData объекте находятся отредактированные данные расхода
-        const changedData = {};
+        const changedData: Partial<Category> = {};
 
         //Поле категории расхода
         if (this.expenseEditInputElement.value !== this.expenseOriginalData.title) {
@@ -79,7 +91,7 @@ export class ExpenseEdit {
                 return alert('Возникла ошибка при изменении данных категории расхода');
             }
 
-            return this.openNewRoute('/expense');
+            await this.openNewRoute('/expense');
         }
     }
 }
